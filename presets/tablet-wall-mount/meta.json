@@ -1,0 +1,36 @@
+{
+  "id": "tablet-wall-mount",
+  "title": "Universal Tablet Charging Wall Mount (Easy Access)",
+  "folder": "cluster-hardware",
+  "group": "Cluster & Tablet Mounts",
+  "status": "active",
+  "description": "Open-top drop-in charging wall mount for 12-inch tablets (290.85 x 202.04 x 7.0 mm default) with 45° lead-in entry guides, side USB-C cutout, recessed rear cable channel, thumb-lift scoop, cooling vents, and optional 2-piece dovetail bed split.",
+  "params": {
+    "tablet_width": 290.85,
+    "tablet_height": 202.04,
+    "tablet_thickness": 7.0,
+    "clearance": 1.2,
+    "cradle_height": 128.0,
+    "back_thickness": 5.0,
+    "side_wall": 5.5,
+    "bottom_thickness": 6.0,
+    "front_lip": 11.0,
+    "lead_in_flare": 6.0,
+    "usb_side": "right",
+    "screw_diameter": 4.5,
+    "split_for_bed": false,
+    "show_tablet_preview": true
+  },
+  "parameterSchema": [
+    { "key": "cradle_height", "label": "Cradle Height (leaves top buttons clear)", "type": "number", "min": 85, "max": 165, "step": 1, "unit": "mm" },
+    { "key": "clearance", "label": "Slide-In Clearance", "type": "number", "min": 0.6, "max": 2.5, "step": 0.1, "unit": "mm" },
+    { "key": "front_lip", "label": "Front Corner Lip Width", "type": "number", "min": 6, "max": 18, "step": 0.5, "unit": "mm" },
+    { "key": "lead_in_flare", "label": "Top Drop-In Funnel Flare", "type": "number", "min": 2, "max": 10, "step": 0.5, "unit": "mm" },
+    { "key": "back_thickness", "label": "Backplate Thickness", "type": "number", "min": 3.5, "max": 8, "step": 0.5, "unit": "mm" },
+    { "key": "side_wall", "label": "Side Rail Thickness", "type": "number", "min": 4, "max": 9, "step": 0.5, "unit": "mm" },
+    { "key": "usb_side", "label": "USB-C Charging Cutout Side", "type": "select", "options": ["right", "left", "both"] },
+    { "key": "screw_diameter", "label": "Wall Screw Diameter", "type": "number", "min": 3.5, "max": 6.0, "step": 0.2, "unit": "mm" },
+    { "key": "split_for_bed", "label": "Split 2-Piece Dovetail (for 220/256mm bed)", "type": "boolean" },
+    { "key": "show_tablet_preview", "label": "Show Ghost Tablet in 3D Viewer", "type": "boolean" }
+  ]
+}

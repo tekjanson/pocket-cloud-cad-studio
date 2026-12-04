@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#050811" />
+  <title>CAD Studio · Pocket Cloud</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="./shared-ui/tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="/" aria-label="Back to Pocket Cloud">←</a>
+      <div class="brand">
+        <span class="badge">3D</span>
+        <h1 class="pc-brand-h1">CAD Studio</h1>
+      </div>
+      <select id="project-select" class="project-select" title="Select CAD project" aria-label="Select CAD project"></select>
+      <button id="library-btn" class="btn btn-touch-sm" type="button" title="Browse & organize project folders">📁 Library</button>
+      <button id="new-part-btn" class="btn btn-touch-sm" type="button">+ New</button>
+    </div>
+    <div class="topbar-right">
+      <button id="open-schematic-btn" class="btn btn-touch-sm btn-accent-soft" type="button" hidden>⚡ Schematic</button>
+      <button id="printer-pill" class="pill pill-btn" type="button" title="Open Live Print Monitor">P1S: Checking…</button>
+      <button id="print-p1s-btn" class="btn btn-touch-sm btn-sky" type="button">🖨 Print</button>
+      <button id="toggle-drawer-btn" class="btn btn-touch-sm" type="button" aria-expanded="true">Hide Panel</button>
+    </div>
+  </header>
+
+  <div id="workspace" class="workspace">
+    <section class="viewport-pane">
+      <div id="canvas-host"></div>
+
+      <button id="vp-chip" class="vp-chip" type="button" title="View model specifications">
+        <span id="hud-title" class="vp-chip-title">Loading…</span>
+        <span class="vp-chip-sep">·</span>
+        <span id="hud-bbox-mini" class="vp-chip-meta">—</span>
+        <span class="vp-chip-sep">·</span>
+        <span id="hud-weight-mini" class="vp-chip-meta">—</span>
+      </button>
+
+      <div id="selection-banner" class="selection-banner" hidden>
+        <div class="sel-info">
+          <span id="sel-dot" class="sel-dot"></span>
+          <div class="sel-text">
+            <strong id="sel-title">Layer</strong>
+            <span id="sel-desc">Tap a layer to inspect</span>
+          </div>
+        </div>
+        <div class="sel-actions">
+          <button id="sel-solo-btn" class="btn btn-touch-sm btn-sky" type="button">Solo</button>
+          <button id="sel-clear-btn" class="btn btn-touch-sm" type="button">Show All</button>
+        </div>
+      </div>
+
+      <div class="vp-dock">
+        <div id="dock-sliders" class="dock-sliders">
+          <div id="explode-bar" class="dock-slider-row">
+            <span class="dock-slider-lbl">Explode</span>
+            <input id="explode-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Explode assembly layers" />
+            <span id="explode-val" class="dock-slider-val">0%</span>
+          </div>
+          <div id="slice-bar" class="dock-slider-row" hidden>
+            <span class="dock-slider-lbl">Z-Cut</span>
+            <input id="slice-slider" type="range" min="5" max="100" step="1" value="100" aria-label="Section cut height" />
+            <span id="slice-val" class="dock-slider-val">100%</span>
+          </div>
+        </div>
+
+        <div class="dock-pills">
+          <button id="dock-explode-btn" class="dock-btn active" type="button">Explode</button>
+          <button id="dock-xray-btn" class="dock-btn" type="button">X-Ray</button>
+          <button id="dock-edges-btn" class="dock-btn active" type="button">Edges</button>
+          <button id="dock-slice-btn" class="dock-btn" type="button">Section</button>
+          <button id="dock-wires-btn" class="dock-btn active" type="button">Wires</button>
+          <button id="dock-elec-btn" class="dock-btn active" type="button">Parts</button>
+          <button id="dock-fit-btn" class="dock-btn" type="button">Fit</button>
+          <span class="dock-div" aria-hidden="true"></span>
+          <button class="dock-btn cam-btn" data-cam="iso" type="button">3/4</button>
+          <button class="dock-btn cam-btn" data-cam="top" type="button">Top</button>
+          <button class="dock-btn cam-btn" data-cam="front" type="button">Front</button>
+          <button class="dock-btn cam-btn" data-cam="side" type="button">Side</button>
+          <button id="spin-btn" class="dock-btn" type="button">Spin</button>
+          <button id="wire-btn" class="dock-btn" type="button">Mesh</button>
+        </div>
+      </div>
+
+      <div id="loading-overlay" class="loading-overlay">⚙ Compiling build123d solid geometry…</div>
+    </section>
+
+    <aside class="inspector">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="guide" type="button">Guide</button>
+        <button class="tab-btn" data-tab="params" type="button">Tune</button>
+        <button class="tab-btn" data-tab="agy" type="button">AI Edit</button>
+        <button class="tab-btn" data-tab="monitor" id="tab-btn-monitor" type="button">P1S</button>
+      </div>
+
+      <div id="tab-guide" class="tab-body active">
+        <div class="studio-card guide-summary-card">
+          <div id="guide-summary" class="guide-summary">Loading project overview…</div>
+          <a id="waymark-guide-link" class="btn btn-touch-sm btn-sky" href="#" target="_blank" rel="noopener noreferrer" hidden>📖 Waymark Assembly Guide ↗</a>
+        </div>
+
+        <div id="walkthrough-card" class="studio-card walkthrough-card" hidden>
+          <div class="card-hd">
+            <span id="wt-badge" class="pill sky">Step 1 of 5</span>
+            <button id="wt-exit-btn" class="btn btn-touch-sm" type="button">Reset View</button>
+          </div>
+          <strong id="wt-title" class="wt-title">—</strong>
+          <p id="wt-desc" class="wt-desc">—</p>
+          <div id="wt-dots" class="wt-dots"></div>
+          <div class="wt-nav">
+            <button id="wt-prev-btn" class="btn btn-touch flex-1" type="button">← Prev</button>
+            <button id="wt-next-btn" class="btn btn-touch btn-primary flex-1" type="button">Next Step →</button>
+          </div>
+        </div>
+
+        <div id="layers-section" class="studio-card" hidden>
+          <div class="card-hd">
+            <span class="card-title">Layer Stack (Tap to Inspect)</span>
+            <button id="layers-all-btn" class="btn btn-touch-sm" type="button">Show All</button>
+          </div>
+          <div id="layer-stack" class="layer-stack"></div>
+        </div>
+
+        <div id="wiring-section" class="studio-card" hidden>
+          <div class="card-hd">
+            <span class="card-title">Schematic &amp; Jumper Wiring</span>
+            <button id="wiring-clear-btn" class="btn btn-touch-sm" type="button">All Nets</button>
+          </div>
+          <div id="mini-schematic-card" class="mini-schematic-card" hidden>
+            <div id="mini-schematic-host" class="mini-schematic-host"></div>
+            <button id="guide-open-schematic-btn" class="btn btn-touch btn-sky" type="button">⚡ Open Schematic &amp; Circuit Editor</button>
+          </div>
+          <div id="wiring-list" class="wiring-list"></div>
+        </div>
+
+        <details id="specs-details" class="studio-card card-details">
+          <summary class="details-summary">Specs, Export Files &amp; 4-View Sheet</summary>
+          <div class="details-body">
+            <div class="spec-grid">
+              <div class="spec-cell"><span class="hud-k">Envelope</span><span id="hud-bbox" class="hud-v">—</span></div>
+              <div class="spec-cell"><span class="hud-k">Volume</span><span id="hud-vol" class="hud-v">—</span></div>
+              <div class="spec-cell"><span class="hud-k">Est. PLA</span><span id="hud-weight" class="hud-v">—</span></div>
+              <div class="spec-cell"><span class="hud-k">Mesh</span><span id="hud-mesh" class="hud-v">—</span></div>
+            </div>
+            <div id="hud-notes" class="hud-notes">—</div>
+            <div class="spec-meta-row">
+              <span id="engine-pill" class="pill">Checking build123d…</span>
+              <label class="bed-label">
+                <span>Bed Overlay</span>
+                <select id="bed-select" aria-label="Printer Build Plate Overlay">
+                  <option value="0">Off</option>
+                  <option value="220">220×220</option>
+                  <option value="256" selected>256×256</option>
+                  <option value="350">350×350</option>
+                </select>
+              </label>
+            </div>
+            <div class="export-grid">
+              <a id="dl-stl" class="btn btn-touch-sm btn-sky" href="#" download>↓ Full STL</a>
+              <a id="dl-step" class="btn btn-touch-sm btn-sky" href="#" download>↓ STEP</a>
+              <a id="dl-glb" class="btn btn-touch-sm" href="#" download>↓ GLB</a>
+            </div>
+            <div id="export-extra" class="export-extra"></div>
+            <img id="preview-img" class="preview-img" alt="4-view CAD render" />
+          </div>
+        </details>
+      </div>
+
+      <div id="tab-params" class="tab-body">
+        <div id="part-desc" class="muted-copy"></div>
+        <div id="params-list" class="params-list"></div>
+        <div class="param-actions">
+          <button id="apply-params-btn" class="btn btn-touch btn-primary flex-1" type="button">⚙ Apply &amp; Rebuild 3D</button>
+          <button id="rebuild-top-btn" class="btn btn-touch" type="button">↻ Rebuild</button>
+        </div>
+
+        <details class="studio-card card-details">
+          <summary class="details-summary">Code (model.py) &amp; Revisions</summary>
+          <div class="details-body">
+            <div class="card-hd">
+              <span class="card-title">model.py (build123d)</span>
+              <button id="save-code-btn" class="btn btn-touch-sm btn-primary" type="button">Save &amp; Rebuild</button>
+            </div>
+            <textarea id="code-editor" class="code-box" spellcheck="false" aria-label="code editor"></textarea>
+            <div class="card-title">Revisions</div>
+            <div id="revisions-list" class="rev-list"></div>
+          </div>
+        </details>
+      </div>
+
+      <div id="tab-agy" class="tab-body">
+        <div class="muted-copy">
+          Ask Pocket Cloud AGY to adjust the circuit (<code class="code-inline">circuit.json</code>) or 3D geometry (<code class="code-inline">model.py</code>). Changes rebuild and stream live to both the 3D view and schematic.
+        </div>
+        <div id="agy-chips" class="chips">
+          <button class="chip" data-prompt="Add a magnetic stylus holder loop along the left rail of the mount." type="button">+ Stylus Loop</button>
+          <button class="chip" data-prompt="Increase the jumper wire channel retention pinch nubs by 0.08mm for tighter 22 AWG snap fit." type="button">Tighter Wire Clips</button>
+          <button class="chip" data-prompt="Add side finger-grip ridges along the left and right outer walls." type="button">+ Side Grip Ridges</button>
+          <button class="chip" data-prompt="Widen the USB cutout at the top edge by 2mm for thicker USB-C plugs." type="button">Wider USB Cutout</button>
+        </div>
+        <textarea id="agy-prompt" rows="4" placeholder="Describe your circuit or 3D CAD modification…" aria-label="Describe your circuit or 3D CAD modification"></textarea>
+        <button id="agy-send-btn" class="btn btn-touch btn-primary" type="button">✨ Ask AGY to Modify &amp; Rebuild</button>
+        <div id="agy-status" class="agy-status"></div>
+        <div id="agy-log" class="agy-log">Ready.</div>
+      </div>
+
+      <div id="tab-monitor" class="tab-body">
+        <div class="mon-banner">
+          <span>🔒 Read-only live monitor — cannot interrupt active prints</span>
+          <button id="mon-refresh-btn" class="btn btn-touch-sm" type="button">↻ Refresh</button>
+        </div>
+
+        <div class="mon-card">
+          <div class="card-hd">
+            <strong id="mon-job-name" class="mon-job-name">—</strong>
+            <span id="mon-state-pill" class="pill">—</span>
+          </div>
+          <div class="mon-stage-row">
+            <span id="mon-stage">—</span>
+            <strong id="mon-pct" class="mon-pct">0%</strong>
+          </div>
+          <div class="mon-bar-bg"><div id="mon-bar-fill" class="mon-bar-fill"></div></div>
+          <div class="mon-grid">
+            <div class="mon-stat"><span class="mon-k">Time Remaining</span><span id="mon-rem" class="mon-v">—</span></div>
+            <div class="mon-stat"><span class="mon-k">Estimated Finish</span><span id="mon-eta" class="mon-v">—</span></div>
+            <div class="mon-stat"><span class="mon-k">Layer Progress</span><span id="mon-layers" class="mon-v">—</span></div>
+            <div class="mon-stat"><span class="mon-k">Active Filament</span><span id="mon-tray" class="mon-v">—</span></div>
+          </div>
+        </div>
+
+        <div class="mon-card">
+          <div class="card-hd">
+            <strong class="card-title">AMS Filament Slots</strong>
+            <span id="mon-ams-env" class="muted-copy"></span>
+          </div>
+          <div id="mon-ams-grid" class="ams-slot-grid ams-slot-grid-compact"></div>
+        </div>
+
+        <div class="mon-card">
+          <div class="card-hd">
+            <strong class="card-title">Chamber Camera</strong>
+            <div class="cam-controls">
+              <label class="cam-auto-lbl">
+                <input id="mon-cam-auto" type="checkbox" checked aria-label="Auto refresh chamber camera" /> Auto (15s)
+              </label>
+              <button id="mon-cam-refresh" class="btn btn-touch-sm" type="button">📷 Snap</button>
+            </div>
+          </div>
+          <img id="mon-cam-img" alt="Live P1S Chamber Camera" class="mon-cam-img" />
+          <div id="mon-cam-ts" class="mon-cam-ts">Waiting for frame…</div>
+        </div>
+
+        <div class="mon-card">
+          <div class="card-title">Temperatures, Fans &amp; Printer Health</div>
+          <div class="mon-grid">
+            <div class="mon-stat"><span class="mon-k">Nozzle</span><span id="mon-nozzle" class="mon-v">—</span></div>
+            <div class="mon-stat"><span class="mon-k">Textured PEI Bed</span><span id="mon-bed" class="mon-v">—</span></div>
+            <div class="mon-stat"><span class="mon-k">Print Speed</span><span id="mon-speed" class="mon-v">—</span></div>
+            <div class="mon-stat"><span class="mon-k">Fans (Part/Aux/Ch)</span><span id="mon-fans" class="mon-v">—</span></div>
+            <div class="mon-stat"><span class="mon-k">Wi-Fi / Light</span><span id="mon-net" class="mon-v">—</span></div>
+            <div class="mon-stat"><span class="mon-k">HMS / Updated</span><span id="mon-hms" class="mon-v">—</span></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="schematic-modal" class="modal-backdrop">
+  <div class="schematic-shell">
+    <div class="schematic-topbar">
+      <div class="schematic-title-wrap">
+        <strong class="modal-title">⚡ Schematic &amp; Multi-Layer Board Wiring</strong>
+        <span id="schem-subtitle" class="schem-subtitle">Tap any wire or part to inspect &amp; edit</span>
+      </div>
+      <div class="schem-mode-pills" role="tablist">
+        <button class="seg-btn active" data-schem-mode="logical" type="button">Logical</button>
+        <button class="seg-btn" data-schem-mode="layer1" type="button">Layer 1</button>
+        <button class="seg-btn" data-schem-mode="layer2" type="button">Layer 2</button>
+        <button class="seg-btn" data-schem-mode="both" type="button">Both Layers</button>
+      </div>
+      <div class="schem-actions">
+        <button id="schem-dl-svg" class="btn btn-touch-sm btn-sky" type="button">↓ SVG</button>
+        <button id="schem-print-btn" class="btn btn-touch-sm" type="button">🖨 Print</button>
+        <button id="schem-close-btn" class="btn btn-touch-sm" type="button">✕</button>
+      </div>
+    </div>
+
+    <div class="schematic-stage">
+      <div id="schematic-svg-host" class="schematic-svg-host"></div>
+
+      <div id="circuit-edit-tray" class="circuit-edit-tray" hidden>
+        <div class="card-hd">
+          <div class="sel-info">
+            <span id="ce-dot" class="sel-dot"></span>
+            <strong id="ce-title">Selected Item</strong>
+            <span id="ce-badge" class="pill sky">Net</span>
+          </div>
+          <button id="ce-close-btn" class="btn btn-touch-sm" type="button">Done</button>
+        </div>
+        <div id="ce-net-fields" class="ce-fields-grid" hidden>
+          <label class="modal-field">
+            <span>ESP32 Pin</span>
+            <select id="ce-pin-select" aria-label="ESP32 Pin"></select>
+          </label>
+          <label class="modal-field">
+            <span>Board Layer</span>
+            <select id="ce-layer-select" aria-label="Board Layer">
+              <option value="Layer 1">Layer 1 (Power)</option>
+              <option value="Layer 2">Layer 2 (Signals)</option>
+            </select>
+          </label>
+          <label class="modal-field ce-span-2">
+            <span>Wire Note</span>
+            <input id="ce-net-note" type="text" aria-label="Wire Note" />
+          </label>
+          <label class="check-lbl">
+            <input id="ce-net-enabled" type="checkbox" aria-label="Net Enabled" /> Enabled
+          </label>
+          <div id="ce-pin-warn" class="ce-pin-warn" hidden></div>
+        </div>
+        <div id="ce-comp-fields" class="ce-fields-grid" hidden>
+          <label class="modal-field">
+            <span>Label</span>
+            <input id="ce-comp-label" type="text" aria-label="Component Label" />
+          </label>
+          <label class="modal-field">
+            <span>Value / Spec</span>
+            <input id="ce-comp-value" type="text" aria-label="Component Value" />
+          </label>
+          <label class="modal-field ce-span-2">
+            <span>Component Note</span>
+            <input id="ce-comp-note" type="text" aria-label="Component Note" />
+          </label>
+          <label class="check-lbl">
+            <input id="ce-comp-enabled" type="checkbox" aria-label="Component Enabled" /> Included on Board
+          </label>
+        </div>
+        <div class="ce-footer">
+          <span id="ce-status" class="agy-status"></span>
+          <button id="ce-save-btn" class="btn btn-touch btn-primary" type="button">✓ Save &amp; Rebuild 3D</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="schem-agy-bar">
+      <input id="schem-agy-input" type="text" placeholder="Ask AGY to adjust circuit (e.g. 'Move BTN1 to GPIO4 and change R3 to 220Ω')…" aria-label="Ask AGY to adjust circuit" />
+      <button id="schem-agy-btn" class="btn btn-touch-sm btn-primary" type="button">✨ Ask AGY</button>
+      <span id="schem-agy-status" class="schem-agy-status"></span>
+    </div>
+  </div>
+</div>
+
+<div id="p1s-modal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="card-hd">
+      <strong class="modal-title">🖨 Send to 3D Printer</strong>
+      <button id="p1s-close-btn" class="btn btn-touch-sm" type="button">✕</button>
+    </div>
+    <div id="p1s-telemetry" class="muted-copy">Loading printer telemetry…</div>
+    <div class="modal-cam-wrap">
+      <div class="card-hd">
+        <span class="card-title">Live Chamber Camera (confirm plate is clear)</span>
+        <button id="p1s-cam-refresh" class="btn btn-touch-sm" type="button">📷 Refresh</button>
+      </div>
+      <img id="p1s-cam-img" alt="P1S Chamber Camera" class="modal-cam-img" />
+    </div>
+    <div class="ams-picker-section">
+      <div class="card-hd">
+        <span class="card-title">AMS Filament Slot</span>
+        <div class="cam-controls">
+          <span id="p1s-ams-summary" class="muted-copy">Loading AMS…</span>
+          <button id="p1s-ams-refresh" class="btn btn-touch-sm" type="button">↻ Refresh</button>
+        </div>
+      </div>
+      <div id="p1s-color-mode" class="p1s-color-mode" role="group" aria-label="Print Color Mode">
+        <button id="p1s-mode-single" class="seg-btn active" type="button" aria-pressed="true">Single Color</button>
+        <button id="p1s-mode-multi" class="seg-btn" type="button" aria-pressed="false">Multi-Color (AMS)</button>
+      </div>
+      <div id="p1s-ams-grid" class="ams-slot-grid" role="radiogroup" aria-label="AMS Filament Slot"></div>
+      <div id="p1s-multicolor-wrap" class="p1s-multicolor-wrap" hidden>
+        <div id="p1s-multicolor-hint" class="muted-copy">Assign an AMS spool to each printable part or color zone.</div>
+        <div id="p1s-multicolor-list" class="p1s-multicolor-list"></div>
+      </div>
+      <input id="p1s-tray-select" type="hidden" value="0" />
+    </div>
+    <div class="p1s-copies-row">
+      <span class="card-title">Copies on Plate</span>
+      <div class="p1s-copies-ctrl">
+        <button id="p1s-copies-minus" class="stepper-btn" type="button" aria-label="Decrease copies">−</button>
+        <span id="p1s-copies-val" class="p1s-copies-val">1</span>
+        <button id="p1s-copies-plus" class="stepper-btn" type="button" aria-label="Increase copies">+</button>
+        <input id="p1s-copies" type="hidden" value="1" />
+      </div>
+    </div>
+    <div class="modal-checks">
+      <label class="check-lbl"><input id="p1s-bed-lvl" type="checkbox" checked aria-label="Auto Bed Leveling" /> Auto Bed Leveling</label>
+      <label class="check-lbl"><input id="p1s-support" type="checkbox" checked aria-label="Tree Supports" /> Tree Supports</label>
+      <label class="check-lbl"><input id="p1s-brim" type="checkbox" checked aria-label="6mm Brim" /> 6mm Brim</label>
+    </div>
+    <div class="modal-actions">
+      <button id="p1s-go-btn" class="btn btn-touch btn-primary flex-1" type="button">🚀 Slice, Upload &amp; Print</button>
+      <button id="p1s-slice-only-btn" class="btn btn-touch btn-sky" type="button">Slice Only</button>
+    </div>
+    <img id="p1s-slice-img" alt="Sliced plate preview" class="modal-slice-img" />
+    <div id="p1s-result" class="agy-log modal-log">Ready to slice with OrcaSlicer (0.20mm Standard · Textured PEI Plate).</div>
+  </div>
+</div>
+
+<div id="library-modal" class="modal-backdrop">
+  <div class="library-shell">
+    <div class="schematic-topbar">
+      <div class="schematic-title-wrap">
+        <strong class="modal-title">📁 Project Library &amp; Folders</strong>
+        <span id="lib-subtitle" class="schem-subtitle">Group parts into folders, organize molds with jigs, and archive old iterations</span>
+      </div>
+      <div class="schem-actions">
+        <button id="lib-new-btn" class="btn btn-touch-sm btn-primary" type="button">+ New Part</button>
+        <button id="lib-close-btn" class="btn btn-touch-sm" type="button" aria-label="Close library">✕</button>
+      </div>
+    </div>
+
+    <div class="lib-toolbar">
+      <input id="lib-search" type="search" placeholder="Filter projects, folders, or status…" aria-label="Filter projects" />
+      <label class="check-lbl">
+        <input id="lib-show-archived" type="checkbox" aria-label="Show Archived" /> Show Archived
+      </label>
+    </div>
+
+    <div id="lib-move-bar" class="lib-move-bar" hidden>
+      <div class="lib-move-title">
+        <span>Organize:</span>
+        <strong id="lib-move-name">Project</strong>
+      </div>
+      <div class="lib-move-fields">
+        <label class="modal-field">
+          <span>Folder (e.g. nodemcu-test-jig, smart-home, home-and-family)</span>
+          <input id="lib-move-folder" type="text" list="lib-folder-datalist" placeholder="e.g. nodemcu-test-jig" aria-label="Target Folder" />
+          <datalist id="lib-folder-datalist"></datalist>
+        </label>
+        <label class="modal-field">
+          <span>Lifecycle Status</span>
+          <select id="lib-move-status" aria-label="Lifecycle Status">
+            <option value="active">Active</option>
+            <option value="tooling">Tooling / Mold</option>
+            <option value="calibration">Calibration / Test</option>
+            <option value="archived">Archived</option>
+          </select>
+        </label>
+      </div>
+      <div class="lib-move-actions">
+        <button id="lib-move-cancel-btn" class="btn btn-touch-sm" type="button">Cancel</button>
+        <button id="lib-move-save-btn" class="btn btn-touch-sm btn-primary" type="button">✓ Move &amp; Save</button>
+      </div>
+    </div>
+
+    <div id="lib-groups" class="lib-groups"></div>
+  </div>
+</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

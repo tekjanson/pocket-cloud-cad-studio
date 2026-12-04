@@ -1,0 +1,29 @@
+{
+  "name": "cad-studio",
+  "displayName": "CAD Studio",
+  "version": "1.0.3",
+  "description": "Agentic 3D Parametric CAD Studio powered by build123d, Three.js & Pocket Cloud AGY",
+  "port": 3500,
+  "basePath": "/cad-studio",
+  "routePrefix": "/cad-studio",
+  "hostname": "cad-studio.local",
+  "healthPath": "/cad-studio/api/health",
+  "entry": "server.js",
+  "sharedLibs": [
+    "event-bus",
+    "app-kit",
+    "ui-kit"
+  ],
+  "defaultRole": "web",
+  "icon": "3D",
+  "color": "#f97316",
+  "defaultEnv": {
+    "PORT": "3500",
+    "BASE_PATH": "/cad-studio",
+    "NODE_ENV": "production",
+    "CLUSTER_AGENT_URL": "http://127.0.0.1:8080",
+    "MQTT_HOST": "127.0.0.1",
+    "MQTT_FALLBACK_HOST": "",
+    "MQTT_PORT": "1883"
+  }
+}

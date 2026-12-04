@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "title": "AA 6-Button + Dial Home Remote Circuit",
+  "waymarkSheetId": "",
+  "waymarkUrl": "",
+  "board": {
+    "widthMm": 76,
+    "lengthMm": 138,
+    "mcu": "ESP32-WROOM-32 (38-pin DevKit)",
+    "power": "4x AA Series (6.0V Alkaline / 4.8V NiMH -> VIN)"
+  },
+  "layers": {
+    "layer1": {
+      "key": "routing_layer_1_power",
+      "name": "Layer 1 (Power, GND & Resistors)"
+    },
+    "layer2": {
+      "key": "routing_layer_2_signals",
+      "name": "Layer 2 (Buttons, KY-040 & Signals)"
+    }
+  },
+  "components": [
+    {
+      "id": "BATT",
+      "kind": "battery",
+      "label": "4x AA Pack",
+      "value": "6.0V / 4.8V",
+      "layer": "tray",
+      "x": 0.0,
+      "y": -32.5,
+      "enabled": true,
+      "note": "4x AA cells in series with bare 22 AWG contact loops"
+    },
+    {
+      "id": "SW_PWR",
+      "kind": "power_switch",
+      "label": "Master Cutoff",
+      "value": "7x7 Latching",
+      "layer": "tray",
+      "x": 31.0,
+      "y": 20.0,
+      "enabled": true,
+      "note": "Cuts battery power completely when remote is off"
+    },
+    {
+      "id": "ESP32",
+      "kind": "mcu",
+      "label": "ESP32-WROOM-32",
+      "value": "38-pin DevKit",
+      "layer": "tray",
+      "x": 0.0,
+      "y": 30.5,
+      "enabled": true,
+      "note": "USB-C / Micro-USB faces top edge for easy esp-flasher updates"
+    },
+    {
+      "id": "R1",
+      "kind": "resistor",
+      "label": "R1 (VBAT Top)",
+      "value": "100kΩ",
+      "layer": "layer1",
+      "x": 21.5,
+      "y": 24.0,
+      "enabled": true,
+      "note": "Upper leg of 1:2 battery telemetry divider"
+    },
+    {
+      "id": "R2",
+      "kind": "resistor",
+      "label": "R2 (VBAT Bot)",
+      "value": "100kΩ",
+      "layer": "layer1",
+      "x": 21.5,
+      "y": 14.0,
+      "enabled": true,
+      "note": "Lower leg to GND; halves 6V safely to <= 3.0V for GPIO34"
+    },
+    {
+      "id": "R3",
+      "kind": "resistor",
+      "label": "R3 (LED Limit)",
+      "value": "330Ω",
+      "layer": "layer1",
+      "x": -21.5,
+      "y": 40.66,
+      "enabled": true,
+      "note": "Current-limiting resistor for 5mm status LED"
+    },
+    {
+      "id": "LED1",
+      "kind": "led",
+      "label": "Status LED",
+      "value": "5mm Green",
+      "layer": "layer2",
+      "x": -24.5,
+      "y": 42.0,
+      "enabled": true,
+      "note": "Flashes on button press / Wi-Fi / ESP-NOW transmit"
+    },
+    {
+      "id": "KY040",
+      "kind": "encoder",
+      "label": "Dimmer Dial",
+      "value": "KY-040",
+      "layer": "layer2",
+      "x": 0.0,
+      "y": 42.0,
+      "enabled": true,
+      "note": "3.3V rotary encoder + push switch for dimming/volume"
+    },
+    {
+      "id": "BTN1",
+      "kind": "button",
+      "label": "Kitchen",
+      "value": "6x6 Tactile",
+      "layer": "layer2",
+      "x": -17.0,
+      "y": 8.0,
+      "enabled": true,
+      "note": "Top-Left scene button (INPUT_PULLUP -> GND on press)"
+    },
+    {
+      "id": "BTN2",
+      "kind": "button",
+      "label": "Lamp",
+      "value": "6x6 Tactile",
+      "layer": "layer2",
+      "x": 17.0,
+      "y": 8.0,
+      "enabled": true,
+      "note": "Top-Right scene button (INPUT_PULLUP -> GND on press)"
+    },
+    {
+      "id": "BTN3",
+      "kind": "button",
+      "label": "Media",
+      "value": "6x6 Tactile",
+      "layer": "layer2",
+      "x": -17.0,
+      "y": -14.0,
+      "enabled": true,
+      "note": "Mid-Left scene button (INPUT_PULLUP -> GND on press)"
+    },
+    {
+      "id": "BTN4",
+      "kind": "button",
+      "label": "Office",
+      "value": "6x6 Tactile",
+      "layer": "layer2",
+      "x": 17.0,
+      "y": -14.0,
+      "enabled": true,
+      "note": "Mid-Right scene button (INPUT_PULLUP -> GND on press)"
+    },
+    {
+      "id": "BTN5",
+      "kind": "button",
+      "label": "Foyer",
+      "value": "6x6 Tactile",
+      "layer": "layer2",
+      "x": -17.0,
+      "y": -36.0,
+      "enabled": true,
+      "note": "Bot-Left scene button (INPUT_PULLUP -> GND on press)"
+    },
+    {
+      "id": "BTN6",
+      "kind": "button",
+      "label": "Lock All",
+      "value": "6x6 Tactile",
+      "layer": "layer2",
+      "x": 17.0,
+      "y": -36.0,
+      "enabled": true,
+      "note": "Bot-Right scene button (INPUT_PULLUP -> GND on press)"
+    }
+  ],
+  "nets": [
+    {
+      "net": "GND",
+      "layer": "Layer 1",
+      "color": "#64748b",
+      "from": "BAT-, SW1..6, KY-040 GND, LED-, R2",
+      "to": "Central Bus (X=0)",
+      "espPin": "GND",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Common ground spine running down center of Layer 1"
+    },
+    {
+      "net": "VIN",
+      "layer": "Layer 1",
+      "color": "#ef4444",
+      "from": "BAT+ -> 7x7 Power Switch",
+      "to": "ESP32 VIN + R1 Top",
+      "espPin": "VIN",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Switched 6.0V (alkaline) / 4.8V (NiMH) battery rail"
+    },
+    {
+      "net": "3V3",
+      "layer": "Layer 1",
+      "color": "#f97316",
+      "from": "ESP32 3V3",
+      "to": "KY-040 (+)",
+      "espPin": "3V3",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Regulated 3.3V logic power for KY-040 pull-ups"
+    },
+    {
+      "net": "VBAT_ADC",
+      "layer": "Layer 1",
+      "color": "#eab308",
+      "from": "R1(100k) / R2(100k) Midpoint",
+      "to": "ESP32 ADC",
+      "espPin": "GPIO34",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Input-only ADC pin measures battery health (VBAT / 2)"
+    },
+    {
+      "net": "LED",
+      "layer": "Layer 1",
+      "color": "#22c55e",
+      "from": "ESP32 -> R3(330Ω)",
+      "to": "5mm Status LED (+)",
+      "espPin": "GPIO21",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Active-high status LED drive via 330Ω resistor"
+    },
+    {
+      "net": "BTN1",
+      "layer": "Layer 2",
+      "color": "#0ea5e9",
+      "from": "SW1 (Kitchen)",
+      "to": "Left Via -> ESP32",
+      "espPin": "GPIO32",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Top-Left tactile button signal (active-low w/ internal pull-up)"
+    },
+    {
+      "net": "BTN2",
+      "layer": "Layer 2",
+      "color": "#3b82f6",
+      "from": "SW2 (Lamp)",
+      "to": "Right Via -> ESP32",
+      "espPin": "GPIO33",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Top-Right tactile button signal (active-low w/ internal pull-up)"
+    },
+    {
+      "net": "BTN3",
+      "layer": "Layer 2",
+      "color": "#a855f7",
+      "from": "SW3 (Media)",
+      "to": "Left Via -> ESP32",
+      "espPin": "GPIO25",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Mid-Left tactile button signal (active-low w/ internal pull-up)"
+    },
+    {
+      "net": "BTN4",
+      "layer": "Layer 2",
+      "color": "#ec4899",
+      "from": "SW4 (Office)",
+      "to": "Right Via -> ESP32",
+      "espPin": "GPIO26",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Mid-Right tactile button signal (active-low w/ internal pull-up)"
+    },
+    {
+      "net": "BTN5",
+      "layer": "Layer 2",
+      "color": "#14b8a6",
+      "from": "SW5 (Foyer)",
+      "to": "Left Via -> ESP32",
+      "espPin": "GPIO27",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Bot-Left tactile button signal (active-low w/ internal pull-up)"
+    },
+    {
+      "net": "BTN6",
+      "layer": "Layer 2",
+      "color": "#84cc16",
+      "from": "SW6 (Lock All)",
+      "to": "Right Via -> ESP32",
+      "espPin": "GPIO14",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Bot-Right tactile button signal (active-low w/ internal pull-up)"
+    },
+    {
+      "net": "ENC_CLK",
+      "layer": "Layer 2",
+      "color": "#facc15",
+      "from": "KY-040 CLK",
+      "to": "Encoder Via -> ESP32",
+      "espPin": "GPIO18",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Rotary encoder quadrature A channel"
+    },
+    {
+      "net": "ENC_DT",
+      "layer": "Layer 2",
+      "color": "#fb7185",
+      "from": "KY-040 DT",
+      "to": "Encoder Via -> ESP32",
+      "espPin": "GPIO19",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Rotary encoder quadrature B channel"
+    },
+    {
+      "net": "ENC_SW",
+      "layer": "Layer 2",
+      "color": "#fb923c",
+      "from": "KY-040 SW (Click)",
+      "to": "Encoder Via -> ESP32",
+      "espPin": "GPIO23",
+      "wireGauge": "22 AWG",
+      "enabled": true,
+      "note": "Rotary encoder center push-button"
+    }
+  ]
+}

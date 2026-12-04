@@ -1,0 +1,16 @@
+{
+  "name": "cad-studio",
+  "version": "1.0.3",
+  "description": "Pocket Cloud Agentic 3D CAD Studio powered by build123d & Three.js",
+  "main": "server.js",
+  "private": false,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/verify.test.js"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tekjanson/pocket-cloud-cad-studio.git"
+  }
+}

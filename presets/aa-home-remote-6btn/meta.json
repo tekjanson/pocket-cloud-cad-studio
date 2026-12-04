@@ -1,0 +1,91 @@
+{
+  "id": "aa-home-remote-6btn",
+  "title": "AA 6-Button + Dial Home Remote (Multi-Layer Jumper PCB)",
+  "folder": "smart-home",
+  "group": "Smart Home & Electronics",
+  "status": "active",
+  "description": "5-part Snap-Stack rapid-prototyping 2-layer jumper circuit board & enclosure for a 4xAA battery-powered 6-button + KY-040 rotary-dimmer smart home remote using a 38-pin ESP32-WROOM-32 DevKit, TWTADE 6x6 tactile switches, 7x7 latching power cutoff, ELEGOO 1/4W resistors (2x100k VBAT divider + 330R LED), and 22 AWG solid-core / Dupont jumpers.",
+  "createdAt": "2026-11-28T01:54:55.055Z",
+  "updatedAt": "2026-11-28T02:16:01.777Z",
+  "params": {
+    "view_mode": "exploded",
+    "icons": "kitchen,lamp,media,office,foyer,lock",
+    "include_rotary_encoder": true,
+    "include_wall_keyholes": true,
+    "explode_gap": 16,
+    "wire_channel_width": 1.6,
+    "tactile_switch_height": 6,
+    "show_electronics_ghost": true,
+    "show_wires_preview": true
+  },
+  "parameterSchema": [
+    {
+      "key": "view_mode",
+      "label": "View / Export Mode",
+      "type": "select",
+      "options": [
+        "exploded",
+        "assembled",
+        "print_bed"
+      ]
+    },
+    {
+      "key": "icons",
+      "label": "6-Button Icon Pack",
+      "type": "select",
+      "options": [
+        "kitchen,lamp,media,office,foyer,lock",
+        "bed,lamp,sun,bath,hall,lock",
+        "lamp,media,sun,moon,garage,lock",
+        "kitchen,bed,lamp,sun,moon,lock"
+      ]
+    },
+    {
+      "key": "include_rotary_encoder",
+      "label": "Include KY-040 Rotary Dimmer",
+      "type": "boolean"
+    },
+    {
+      "key": "include_wall_keyholes",
+      "label": "Include Wall Keyhole Slots",
+      "type": "boolean"
+    },
+    {
+      "key": "explode_gap",
+      "label": "Exploded Stack Gap",
+      "type": "number",
+      "min": 0,
+      "max": 35,
+      "step": 1,
+      "unit": "mm"
+    },
+    {
+      "key": "wire_channel_width",
+      "label": "Jumper Channel Width",
+      "type": "number",
+      "min": 1.2,
+      "max": 2.4,
+      "step": 0.1,
+      "unit": "mm"
+    },
+    {
+      "key": "tactile_switch_height",
+      "label": "Tactile Switch Height",
+      "type": "number",
+      "min": 4.3,
+      "max": 9.5,
+      "step": 0.5,
+      "unit": "mm"
+    },
+    {
+      "key": "show_electronics_ghost",
+      "label": "Show Ghost Electronics",
+      "type": "boolean"
+    },
+    {
+      "key": "show_wires_preview",
+      "label": "Show 2-Layer Jumper Wires",
+      "type": "boolean"
+    }
+  ]
+}
